@@ -1,72 +1,83 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useRef, type FormEvent } from "react";
-import { Send, Trash2, User } from "lucide-react";
+import type { FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Send, Trash2 } from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
+import type { Chat } from '@/components/chat-list';
+import { MessageBubble, type Message } from '@/components/message-bubble';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import type { Message } from "./message-bubble";
-import { MessageBubble } from "./message-bubble";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 
-export default function ChatInterface() {
+interface ChatInterfaceProps {
+  chat: Chat;
+  onBack: () => void;
+}
+
+export default function ChatInterface({ chat, onBack }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  const localStorageKey = `chatterbox-messages-${chat.id}`;
 
   useEffect(() => {
     try {
-      const storedMessages = localStorage.getItem("chatterbox-messages");
+      const storedMessages = localStorage.getItem(localStorageKey);
       if (storedMessages) {
         setMessages(JSON.parse(storedMessages));
+      } else {
+        setMessages([]);
       }
     } catch (error) {
-      console.error("Failed to parse messages from localStorage", error);
+      console.error('Failed to parse messages from localStorage', error);
+      setMessages([]);
     }
-  }, []);
+  }, [chat.id, localStorageKey]);
 
   useEffect(() => {
     if (messages.length > 0) {
-      localStorage.setItem("chatterbox-messages", JSON.stringify(messages));
+      localStorage.setItem(localStorageKey, JSON.stringify(messages));
     } else {
-      localStorage.removeItem("chatterbox-messages");
+      localStorage.removeItem(localStorageKey);
     }
-  }, [messages]);
+  }, [messages, localStorageKey]);
 
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
         top: chatContainerRef.current.scrollHeight,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   }, [messages]);
 
   const handleSendMessage = (e: FormEvent) => {
     e.preventDefault();
-    if (input.trim() === "") return;
+    if (input.trim() === '') return;
 
     const userMessage: Message = {
       id: Date.now(),
       text: input,
-      sender: "user",
+      sender: 'user',
       timestamp: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
-    setInput("");
+    setInput('');
 
     setTimeout(() => {
       const botMessage: Message = {
         id: Date.now() + 1,
-        text: "This is a simulated reply. Thanks for your message!",
-        sender: "bot",
+        text: 'This is a simulated reply. Thanks for your message!',
+        sender: 'bot',
         timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, botMessage]);
@@ -78,21 +89,25 @@ export default function ChatInterface() {
   };
 
   return (
-    <Card className="w-full max-w-4xl h-[95vh] max-h-[1200px] flex flex-col shadow-2xl z-10 mx-4 my-2 rounded-none sm:rounded-lg">
-      <CardHeader className="flex flex-row items-center justify-between border-b bg-secondary/50 p-3">
+    <Card className="flex h-full w-full flex-col rounded-none border-0 bg-transparent shadow-none">
+      <CardHeader className="z-10 flex flex-row items-center justify-between border-b bg-secondary/50 p-3">
         <div className="flex items-center gap-3">
-            <Avatar>
-                <AvatarImage src="https://picsum.photos/seed/-1/200/200" alt="Bot Avatar" data-ai-hint="logo" />
-                <AvatarFallback>
-                    <User />
-                </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col">
-                <p className="font-semibold text-foreground/90">
-                Chatterbox Bot
-                </p>
-                <p className="text-xs text-muted-foreground">online</p>
-            </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 md:hidden"
+            onClick={onBack}
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <Avatar>
+            <AvatarImage src={chat.avatar} alt={chat.name} />
+            <AvatarFallback>{chat.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col">
+            <p className="font-semibold text-foreground/90">{chat.name}</p>
+            <p className="text-xs text-muted-foreground">online</p>
+          </div>
         </div>
         <Button
           variant="ghost"
@@ -105,7 +120,7 @@ export default function ChatInterface() {
       </CardHeader>
       <CardContent
         ref={chatContainerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-2 bg-muted/30"
+        className="flex-1 space-y-2 overflow-y-auto bg-muted/30 p-4"
       >
         {messages.length > 0 ? (
           messages.map((message) => (
@@ -117,7 +132,7 @@ export default function ChatInterface() {
           </div>
         )}
       </CardContent>
-      <CardFooter className="p-2 border-t bg-secondary/50">
+      <CardFooter className="border-t bg-secondary/50 p-2">
         <form
           onSubmit={handleSendMessage}
           className="flex w-full items-center space-x-2"
@@ -130,7 +145,12 @@ export default function ChatInterface() {
             autoComplete="off"
             aria-label="Chat message input"
           />
-          <Button type="submit" size="icon" aria-label="Send message" className="rounded-full bg-accent h-10 w-10">
+          <Button
+            type="submit"
+            size="icon"
+            aria-label="Send message"
+            className="h-10 w-10 rounded-full bg-accent"
+          >
             <Send className="h-5 w-5" />
           </Button>
         </form>
