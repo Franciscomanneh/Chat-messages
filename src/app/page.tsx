@@ -4,8 +4,9 @@ import { useState } from 'react';
 import ChatInterface from '@/components/chat-interface';
 import { ChatList, type Chat } from '@/components/chat-list';
 import { cn } from '@/lib/utils';
+import { NewChatDialog } from '@/components/new-chat-dialog';
 
-const dummyChats: Chat[] = [
+const initialChats: Chat[] = [
   {
     id: '1',
     name: 'Chatterbox Bot',
@@ -33,7 +34,24 @@ const dummyChats: Chat[] = [
 ];
 
 export default function Home() {
-  const [activeChat, setActiveChat] = useState<Chat>(dummyChats[0]);
+  const [chats, setChats] = useState<Chat[]>(initialChats);
+  const [activeChat, setActiveChat] = useState<Chat | undefined>(chats[0]);
+
+  const handleAddChat = (name: string) => {
+    const newChat: Chat = {
+      id: Date.now().toString(),
+      name,
+      avatar: `https://picsum.photos/seed/${Date.now()}/200/200`,
+      lastMessage: 'New chat created',
+      lastMessageTime: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      unreadCount: 0,
+    };
+    setChats((prevChats) => [newChat, ...prevChats]);
+    setActiveChat(newChat);
+  };
 
   return (
     <main className="flex h-screen w-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
@@ -48,9 +66,10 @@ export default function Home() {
               )}
             >
               <ChatList
-                chats={dummyChats}
+                chats={chats}
                 activeChat={activeChat}
                 onChatClick={setActiveChat}
+                onAddChat={handleAddChat}
               />
             </div>
             <div
