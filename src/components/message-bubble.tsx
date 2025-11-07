@@ -22,17 +22,17 @@ export function MessageBubble({ message }: { message: Message }) {
     >
       <div
         className={cn(
-          "max-w-xs md:max-w-md rounded-2xl p-3 shadow-sm",
+          "max-w-md rounded-lg p-2 px-3 shadow-sm relative",
           isUser
-            ? "rounded-br-none bg-primary text-primary-foreground"
-            : "rounded-bl-none bg-card border"
+            ? "bg-primary text-primary-foreground"
+            : "bg-card"
         )}
       >
-        <p className="text-sm break-words">{message.text}</p>
+        <p className="text-sm break-words pr-12">{message.text}</p>
         <p
           className={cn(
-            "mt-1 text-right text-xs",
-            isUser ? "text-primary-foreground/80" : "text-muted-foreground"
+            "text-right text-[10px] absolute bottom-1 right-2",
+            isUser ? "text-primary-foreground/60" : "text-muted-foreground"
           )}
         >
           {format(new Date(message.timestamp), "p")}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { SendHorizonal, Trash2 } from "lucide-react";
+import { Send, Trash2, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,11 +9,11 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Message } from "./message-bubble";
 import { MessageBubble } from "./message-bubble";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -78,11 +78,22 @@ export default function ChatInterface() {
   };
 
   return (
-    <Card className="w-full max-w-2xl h-[85vh] max-h-[800px] flex flex-col shadow-2xl shadow-primary/10">
-      <CardHeader className="flex flex-row items-center justify-between border-b">
-        <CardTitle className="font-headline text-2xl text-foreground/90">
-          Chatterbox UI
-        </CardTitle>
+    <Card className="w-full max-w-4xl h-[95vh] max-h-[1200px] flex flex-col shadow-2xl z-10 mx-4 my-2 rounded-none sm:rounded-lg">
+      <CardHeader className="flex flex-row items-center justify-between border-b bg-secondary/50 p-3">
+        <div className="flex items-center gap-3">
+            <Avatar>
+                <AvatarImage src="https://picsum.photos/seed/-1/200/200" alt="Bot Avatar" data-ai-hint="logo" />
+                <AvatarFallback>
+                    <User />
+                </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+                <p className="font-semibold text-foreground/90">
+                Chatterbox Bot
+                </p>
+                <p className="text-xs text-muted-foreground">online</p>
+            </div>
+        </div>
         <Button
           variant="ghost"
           size="icon"
@@ -94,7 +105,7 @@ export default function ChatInterface() {
       </CardHeader>
       <CardContent
         ref={chatContainerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-4"
+        className="flex-1 overflow-y-auto p-4 space-y-2 bg-muted/30"
       >
         {messages.length > 0 ? (
           messages.map((message) => (
@@ -106,7 +117,7 @@ export default function ChatInterface() {
           </div>
         )}
       </CardContent>
-      <CardFooter className="p-4 border-t">
+      <CardFooter className="p-2 border-t bg-secondary/50">
         <form
           onSubmit={handleSendMessage}
           className="flex w-full items-center space-x-2"
@@ -114,13 +125,13 @@ export default function ChatInterface() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
-            className="flex-1"
+            placeholder="Type a message"
+            className="flex-1 rounded-full"
             autoComplete="off"
             aria-label="Chat message input"
           />
-          <Button type="submit" size="icon" aria-label="Send message">
-            <SendHorizonal className="h-5 w-5" />
+          <Button type="submit" size="icon" aria-label="Send message" className="rounded-full bg-accent h-10 w-10">
+            <Send className="h-5 w-5" />
           </Button>
         </form>
       </CardFooter>
